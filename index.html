@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>DG HUNT 角色獵人 V5 TEST</title>
+<style>
+:root{
+  --pink:#ef6fa8;--yellow:#f6c21c;--blue:#3fa6dc;--orange:#f2831f;
+  --ink:#2a2140;--paper:#fff8ec;--line:#e9dcc6;--muted:#7b6f8a;--ok:#22a06b;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{background:var(--paper);color:var(--ink);font-family:"PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif}
+body{min-height:100vh;padding-bottom:env(safe-area-inset-bottom)}
+button{font:inherit;cursor:pointer;border:none}
+.wrap{max-width:480px;margin:0 auto;padding:16px 16px 40px}
+.testbar{background:#2a2140;color:#ffd84d;font-size:12px;text-align:center;padding:6px 8px;letter-spacing:.5px}
+.testbar b{color:#fff}
+.inapp{display:none;background:#fff1c2;border:2px solid #f6c21c;border-radius:14px;padding:12px 14px;margin-bottom:14px;font-size:14px;line-height:1.6}
+.inapp b{color:#c4410c}
+header{text-align:center;padding:10px 0 4px}
+.logo{font-weight:900;font-size:30px;letter-spacing:1px;line-height:1.05}
+.logo span:nth-child(1){color:var(--pink)}.logo span:nth-child(2){color:var(--blue)}
+.logo .t{display:block;font-size:22px;background:linear-gradient(90deg,var(--pink),var(--yellow),var(--blue),var(--orange));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{font-size:14px;color:var(--muted);margin-top:6px}
+.pid{display:inline-flex;gap:6px;align-items:center;margin-top:10px;background:#fff;border:2px solid var(--line);border-radius:999px;padding:4px 12px;font-size:13px}
+.pid b{font-size:16px;letter-spacing:2px}
+.how{background:#fff;border:2px solid var(--line);border-radius:16px;padding:12px 14px;margin:14px 0;font-size:14px;line-height:1.7}
+.how ol{padding-left:20px}
+.prog{display:flex;align-items:center;gap:10px;margin:6px 0 12px}
+.bar{flex:1;height:14px;background:#efe4d1;border-radius:999px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--pink),var(--yellow),var(--blue),var(--orange));transition:width .4s}
+.prog b{font-size:18px;min-width:44px;text-align:right}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.card{position:relative;background:#fff;border:3px solid var(--line);border-radius:18px;aspect-ratio:1/1.12;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:10px}
+.card .ic{width:62%;aspect-ratio:1;filter:brightness(0) opacity(.16)}
+.card .nm{font-weight:800;margin-top:6px;font-size:15px}
+.card .hint{font-size:12px;color:var(--muted);margin-top:2px}
+.card .go{margin-top:8px;font-size:13px;font-weight:700;color:#fff;background:var(--ink);border-radius:999px;padding:6px 14px}
+.card.done{padding:0;border-color:var(--c)}
+.card.done img.ph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.card.done .tag{position:absolute;left:8px;top:8px;background:var(--c);color:#fff;font-weight:800;font-size:12px;border-radius:999px;padding:4px 10px;display:flex;gap:4px;align-items:center}
+.card.done .tm{position:absolute;right:8px;bottom:8px;background:rgba(0,0,0,.55);color:#fff;font-size:11px;border-radius:8px;padding:2px 6px}
+.big{display:block;width:100%;margin-top:16px;padding:16px;border-radius:16px;font-size:18px;font-weight:900;color:#fff;background:var(--ink)}
+.big:disabled{background:#cfc4b3;color:#fff}
+.ghost{display:block;width:100%;margin-top:10px;padding:12px;border-radius:14px;font-size:15px;font-weight:700;background:#fff;border:2px solid var(--line);color:var(--ink)}
+.foot{font-size:12px;color:var(--muted);text-align:center;margin-top:18px;line-height:1.7}
+.foot a{color:var(--muted)}
+/* overlays */
+.ov{position:fixed;inset:0;z-index:50;display:none;flex-direction:column}
+.ov.on{display:flex}
+#cam{background:#000;color:#fff}
+#cam video{flex:1;width:100%;object-fit:cover;background:#000}
+#cam .top{position:absolute;top:0;left:0;right:0;padding:14px 16px calc(14px);display:flex;justify-content:space-between;align-items:center;background:linear-gradient(#000a,#0000)}
+#cam .top b{font-size:16px}
+#cam .x{background:#fff3;color:#fff;border-radius:999px;padding:6px 14px}
+#cam .bot{position:absolute;bottom:0;left:0;right:0;padding:20px 16px calc(26px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:10px;background:linear-gradient(#0000,#000b)}
+#cam .shot{width:76px;height:76px;border-radius:50%;background:#fff;border:6px solid #fff6;box-shadow:0 0 0 3px #fff}
+#cam .msg{font-size:13px;opacity:.85}
+#prev{background:#111;color:#fff;align-items:center;justify-content:center;padding:16px}
+#prev img{max-width:100%;max-height:68vh;border-radius:14px}
+#prev .row{display:flex;gap:10px;width:100%;max-width:420px;margin-top:16px}
+#prev .row button{flex:1;padding:14px;border-radius:14px;font-weight:800;font-size:16px}
+.y{background:var(--ok);color:#fff}.n{background:#fff;color:#222}
+/* redeem screen */
+#red{background:var(--paper);overflow:auto}
+#red .wrap{padding-top:18px}
+.clock{text-align:center;font-variant-numeric:tabular-nums;font-size:30px;font-weight:900;letter-spacing:1px}
+.pulse{width:14px;height:14px;border-radius:50%;background:var(--ok);display:inline-block;margin-right:8px;animation:p 1s infinite}
+@keyframes p{50%{opacity:.2}}
+.live{text-align:center;font-size:13px;color:var(--muted);margin-bottom:8px}
+.rgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+.rgrid div{position:relative;border-radius:12px;overflow:hidden;border:3px solid var(--c);aspect-ratio:1}
+.rgrid img{width:100%;height:100%;object-fit:cover}
+.rgrid span{position:absolute;left:6px;top:6px;background:var(--c);color:#fff;font-size:12px;font-weight:800;border-radius:999px;padding:2px 8px}
+.check{background:#fff;border:2px dashed var(--line);border-radius:14px;padding:10px 14px;font-size:13px;line-height:1.8}
+.stamp{margin:18px auto 0;width:220px;height:220px;border-radius:50%;border:8px solid #d33;color:#d33;display:flex;flex-direction:column;align-items:center;justify-content:center;transform:rotate(-12deg);font-weight:900;animation:st .5s cubic-bezier(.2,1.6,.4,1)}
+.stamp b{font-size:40px;letter-spacing:4px}.stamp small{font-size:13px;margin-top:4px}
+@keyframes st{from{transform:rotate(-12deg) scale(2.2);opacity:0}}
+/* pin */
+#pin{background:#0009;align-items:center;justify-content:center;padding:20px}
+.pinbox{background:#fff;border-radius:20px;padding:20px;width:100%;max-width:340px;text-align:center}
+.pinbox h3{font-size:18px}
+.pinbox p{font-size:13px;color:var(--muted);margin-top:4px}
+.dots{display:flex;justify-content:center;gap:12px;margin:16px 0}
+.dots i{width:16px;height:16px;border-radius:50%;border:2px solid var(--ink)}
+.dots i.f{background:var(--ink)}
+.keys{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.keys button{padding:14px 0;font-size:22px;font-weight:800;border-radius:12px;background:#f3ecdf;color:var(--ink)}
+.err{color:#d33;font-size:13px;min-height:18px}
+/* admin */
+#admin .stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.stat{background:#fff;border:2px solid var(--line);border-radius:14px;padding:12px}
+.stat small{color:var(--muted);font-size:12px}
+.stat b{display:block;font-size:30px}
+.note{background:#eef6ff;border:1px solid #bcd9f2;border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.7;margin-top:10px}
+table{width:100%;border-collapse:collapse;font-size:13px;margin-top:10px;background:#fff}
+th,td{border:1px solid var(--line);padding:6px;text-align:center}
+.res{width:100%;max-width:420px;margin-top:12px;border-radius:14px;padding:10px 14px;font-size:15px;font-weight:700;text-align:center;line-height:1.5}
+.res.ok{background:#dff5ea;color:#13734a}.res.review{background:#fff1c2;color:#8a5a00}.res.no{background:#ffe1e1;color:#b42318}
+.res small{display:block;font-weight:400;font-size:12px;opacity:.8}
+.card.done .rv{position:absolute;right:8px;top:8px;background:#f6c21c;color:#3a2a00;font-weight:800;font-size:11px;border-radius:999px;padding:3px 8px}
+.rgrid .rv{left:auto;right:6px;background:#f6c21c!important;color:#3a2a00}
+.sc{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:13px}
+.sc i{flex:1;height:12px;background:#efe4d1;border-radius:999px;overflow:hidden;display:block}
+.sc i b{display:block;height:100%}
+.sc span{width:70px;text-align:left;font-weight:700}
+.sc em{width:46px;text-align:right;font-style:normal}
+#testImg{width:100%;border-radius:12px;margin-top:10px;display:none}
+.ref{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px dashed var(--line)}
+.ref:first-child{border-top:none}
+.ref .th{width:56px;height:56px;border-radius:10px;background:#f3ecdf center/contain no-repeat;flex:none;border:2px solid var(--c)}
+.ref .tx{flex:1;font-size:12px;color:var(--muted);line-height:1.5}
+.ref .tx b{display:inline;font-size:14px;color:var(--c)}
+.ref .sw{display:inline-block;width:46px;height:10px;border-radius:4px;vertical-align:middle}
+.ref label{font-size:13px;font-weight:700;background:var(--ink);color:#fff;border-radius:999px;padding:6px 12px;cursor:pointer;flex:none}
+.card .ic.real{filter:grayscale(1) brightness(1.15) opacity(.35)}
+.toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:999px;font-size:14px;z-index:99;opacity:0;transition:.3s;pointer-events:none}
+.toast.on{opacity:1}
+</style>
+</head>
+<body>
+<div class="testbar">🧪 <b>TEST 測試版 V5</b>｜已連 Firebase（全場共用）｜角色圖只存在這支手機｜工作人員密碼：0000</div>
+
+<!-- ============ 民眾畫面 ============ -->
+<div id="player" class="wrap">
+  <div class="inapp" id="inapp">⚠️ 你現在是用 <b id="inappName">LINE</b> 打開的。<br>請按右上角「⋯」→ 選 <b>「用預設瀏覽器開啟」</b>（Safari / Chrome），不然相機可能打不開，進度也可能不見。</div>
+  <header>
+    <div class="logo"><span>DG</span> <span>TAIWAN</span><span class="t">找角色大作戰</span></div>
+    <div class="sub">四個角色藏在展場裡，每個角色有 2 隻，拍到哪一隻都算！</div>
+    <div class="pid">我的玩家編號 <b id="pidTxt">------</b></div>
+    <div id="syncTxt" style="font-size:12px;color:var(--muted);margin-top:6px">☁ 連線中…</div>
+  </header>
+
+  <div class="how"><ol>
+    <li>抬頭看吊旗、找柱子，把四個角色找出來</li>
+    <li>按下面的格子，<b>用這個網頁的相機</b>當場拍</li>
+    <li>四格拍滿，到服務台給工作人員看，就能換獎品</li>
+  </ol></div>
+
+  <div class="prog"><div class="bar"><i id="barFill"></i></div><b id="progTxt">0/4</b></div>
+  <div class="grid" id="grid"></div>
+
+  <button class="big" id="toRedeem" disabled>拍滿四格才能兌換</button>
+  <div class="foot">
+    進度存在這支手機的瀏覽器裡，關掉網頁再打開也還在。<br>
+    換手機或進度不見了？到服務台報玩家編號，工作人員可以幫你接回去。<br>
+    <a href="#admin" id="adminLink">工作人員後台</a>　·　V5 TEST
+  </div>
+</div>
+
+<!-- ============ 相機 ============ -->
+<div class="ov" id="cam">
+  <video id="video" playsinline autoplay muted></video>
+  <div class="top"><b id="camTitle">拍角色</b><button class="x" id="camClose">取消</button></div>
+  <div class="bot"><div class="msg" id="camMsg">把角色放在畫面中間，按白色按鈕拍照</div><button class="shot" id="shot" aria-label="拍照"></button></div>
+</div>
+<input type="file" id="fallback" accept="image/*" capture="environment" hidden>
+
+<!-- ============ 拍完確認 ============ -->
+<div class="ov" id="prev">
+  <img id="prevImg" alt="">
+  <div class="res" id="prevRes">判斷中…</div>
+  <div class="row"><button class="n" id="retake">重拍</button><button class="y" id="useIt">用這張 ✓</button></div>
+</div>
+
+<!-- ============ 兌換畫面 ============ -->
+<div class="ov" id="red">
+  <div class="wrap">
+    <div class="live"><span class="pulse"></span>這是即時畫面（時間會跳動，截圖無效）</div>
+    <div class="clock" id="clock">--:--:--</div>
+    <div style="text-align:center;margin-top:6px">玩家編號 <b id="pidTxt2" style="font-size:22px;letter-spacing:3px">----</b></div>
+    <div class="rgrid" id="rgrid"></div>
+    <div id="redBody"></div>
+    <button class="ghost" id="redBack">← 回上一頁</button>
+  </div>
+</div>
+
+<!-- ============ 工作人員密碼 ============ -->
+<div class="ov" id="pin">
+  <div class="pinbox">
+    <h3 id="pinTitle">工作人員核銷</h3>
+    <p id="pinSub">請輸入你的四碼密碼</p>
+    <div class="dots" id="dots"><i></i><i></i><i></i><i></i></div>
+    <div class="err" id="pinErr"></div>
+    <div class="keys" id="keys"></div>
+    <button class="ghost" id="pinCancel">取消</button>
+  </div>
+</div>
+
+<!-- ============ 後台 ============ -->
+<div id="admin" class="wrap" style="display:none">
+  <header><div class="logo" style="font-size:24px">工作人員後台</div><div class="sub">V5 TEST｜數字是全場所有手機加總（Firebase）</div></header>
+  <div class="note">📌 資料會自動更新（每 10 秒）。如果時間看起來不對，請按「立即更新」。<br>最後更新：<b id="lastUp">-</b></div>
+  <button class="ghost" id="refresh">立即更新</button>
+  <div class="stats">
+    <div class="stat"><small>開始玩</small><b id="sStart">0</b></div>
+    <div class="stat"><small>拍滿四格</small><b id="sDone">0</b></div>
+    <div class="stat"><small>已兌換</small><b id="sRed">0</b></div>
+    <div class="stat"><small>今日剩餘獎品</small><b id="sLeft">-</b></div>
+  </div>
+  <table><thead><tr><th>角色</th><th>被拍到次數</th><th>自動打勾</th><th>待確認</th></tr></thead><tbody id="charTbl"></tbody></table>
+  <div class="stat" style="margin-top:14px">
+    <b style="font-size:18px">🖼️ ① 上傳角色圖</b>
+    <small>每個角色上傳一張圖（去背 PNG 最好，JPG 也可以）。系統會自動學它的顏色，也會拿來當民眾畫面上的剪影。</small>
+    <div id="refList" style="margin-top:10px"></div>
+  </div>
+  <div class="stat" style="margin-top:14px">
+    <b style="font-size:18px">🔍 ② 辨識測試</b>
+    <small>目前判斷方式：<b id="recogMode" style="display:inline;font-size:13px">-</b></small>
+    <div style="display:flex;gap:8px;margin-top:10px">
+      <select id="testChar" style="flex:1;padding:10px;border-radius:10px;border:2px solid var(--line);font:inherit"></select>
+      <label class="ghost" style="flex:1;margin:0;text-align:center">選照片測試<input type="file" id="testFile" accept="image/*" hidden></label>
+    </div>
+    <img id="testImg" alt="">
+    <div id="testOut" style="margin-top:8px;font-size:13px;color:var(--muted)">選一個角色，再選一張照片（相簿的也可以），看系統怎麼判斷。</div>
+  </div>
+  <div class="stat" style="margin-top:14px">
+    <b style="font-size:18px">🔁 幫民眾接回進度</b>
+    <small>在<b style="display:inline;font-size:12px">民眾的新手機</b>上操作：輸入他的六碼玩家編號，進度會從雲端接回來（照片留在舊手機，這裡只顯示角色圖）。</small>
+    <div style="display:flex;gap:8px;margin-top:10px"><input id="recCode" inputmode="numeric" maxlength="6" placeholder="六碼編號" style="flex:1;padding:10px;border-radius:10px;border:2px solid var(--line);font:inherit;font-size:18px;letter-spacing:3px"><button class="ghost" id="recGo" style="flex:none;width:auto;margin:0;padding:10px 16px">查詢並接回</button></div>
+    <div id="recOut" style="font-size:13px;margin-top:8px;color:var(--muted)"></div>
+  </div>
+  <div class="stat" style="margin-top:14px">
+    <b style="font-size:18px">📅 每日統計</b>
+    <div style="overflow:auto"><table><thead><tr><th>日期</th><th>開始</th><th>拍滿</th><th>兌換</th></tr></thead><tbody id="dayTbl"></tbody></table></div>
+    <button class="ghost" id="csvBtn" style="font-size:14px">下載每日統計（Excel 可開）</button>
+  </div>
+  <button class="ghost" id="resetMe" style="color:#d33">清空這支手機的測試資料（重新玩）</button>
+  <button class="ghost" id="adminBack">← 回到民眾畫面</button>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ================= 設定（之後換正式圖、改密碼都在這裡） ================= */
+const CONFIG = {
+  version: 'V5 TEST',
+  staffPins: {'0000':'測試人員'}, // 工作人員四碼密碼 → 名字（畫面只顯示名字，不顯示密碼）
+  dbURL: 'https://dgtaiwan-eecb1-default-rtdb.asia-southeast1.firebasedatabase.app',
+  dailyLimit: 300,              // 每日獎品數量
+  recog: {
+    // 填 Teachable Machine 的模型網址（例：https://teachablemachine.withgoogle.com/models/xxxx/）就會改用模型判斷；空白＝用顏色判斷
+    tmModelURL: '',
+    okColor: 0.05, reviewColor: 0.004,  // 顏色判斷：角色顏色占畫面 5% 以上打勾、0.4% 以上待確認
+    okTM: 0.80,   reviewTM: 0.50        // 模型判斷：把握度 80% 以上打勾、50% 以上待確認
+  },
+  chars: [
+    {id:'pink',   name:'粉紅花花', color:'#ef6fa8', hint:'找找看高處的吊旗', hue:[312,350], minS:.30},
+    {id:'yellow', name:'黃色雲雲', color:'#f6c21c', hint:'可能在柱子上',     hue:[40,60],   minS:.60},
+    {id:'blue',   name:'藍色方方', color:'#3fa6dc', hint:'抬頭看看',         hue:[185,215], minS:.45},
+    {id:'orange', name:'橘色星星', color:'#f2831f', hint:'在走道附近',       hue:[14,34],   minS:.65}
+  ]
+};
+/* 暫代角色圖（換成正式角色 PNG 時，把 img 改成圖片網址即可） */
+const ICONS = {
+  pink:  `<svg viewBox="0 0 100 100"><g fill="#ef6fa8"><rect x="42" y="6" width="16" height="88" rx="8"/><rect x="42" y="6" width="16" height="88" rx="8" transform="rotate(60 50 50)"/><rect x="42" y="6" width="16" height="88" rx="8" transform="rotate(120 50 50)"/></g><circle cx="44" cy="46" r="6" fill="#fff"/><circle cx="57" cy="46" r="6" fill="#fff"/><circle cx="45" cy="47" r="3" fill="#222"/><circle cx="58" cy="47" r="3" fill="#222"/></svg>`,
+  yellow:`<svg viewBox="0 0 100 100"><g fill="#f6c21c"><circle cx="35" cy="40" r="20"/><circle cx="60" cy="34" r="22"/><circle cx="72" cy="58" r="18"/><circle cx="30" cy="62" r="18"/><circle cx="52" cy="64" r="22"/></g><circle cx="44" cy="48" r="6" fill="#fff"/><circle cx="58" cy="48" r="6" fill="#fff"/><circle cx="45" cy="49" r="3" fill="#222"/><circle cx="59" cy="49" r="3" fill="#222"/></svg>`,
+  blue:  `<svg viewBox="0 0 100 100"><rect x="18" y="18" width="64" height="64" rx="16" fill="#3fa6dc" transform="rotate(45 50 50)"/><circle cx="43" cy="44" r="6" fill="#fff"/><circle cx="57" cy="44" r="6" fill="#fff"/><circle cx="44" cy="45" r="3" fill="#222"/><circle cx="58" cy="45" r="3" fill="#222"/><path d="M40 58q10 9 20 0" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/></svg>`,
+  orange:`<svg viewBox="0 0 100 100"><polygon fill="#f2831f" points="50,4 59,30 86,20 72,44 96,56 70,62 78,90 52,74 34,96 32,68 6,66 26,48 10,24 38,30"/><circle cx="44" cy="48" r="6" fill="#fff"/><circle cx="57" cy="48" r="6" fill="#fff"/><circle cx="45" cy="49" r="3" fill="#222"/><circle cx="58" cy="49" r="3" fill="#222"/></svg>`
+};
+let REFS={}; // 上傳的角色圖與學到的顏色
+const iconURL = id => REFS[id]?REFS[id].img : 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(ICONS[id].replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" '));
+
+/* ================= IndexedDB（照片不放 localStorage） ================= */
+const DB = (()=>{
+  let dbp;
+  const open=()=>dbp||(dbp=new Promise((res,rej)=>{
+    const r=indexedDB.open('dgHuntTest',1);
+    r.onupgradeneeded=()=>{r.result.createObjectStore('kv')};
+    r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error);
+  }));
+  const tx=async(mode,fn)=>{const d=await open();return new Promise((res,rej)=>{const t=d.transaction('kv',mode);const s=t.objectStore('kv');const out=fn(s);t.oncomplete=()=>res(out&&out.result);t.onerror=()=>rej(t.error)})};
+  return{
+    get:k=>tx('readonly',s=>s.get(k)),
+    set:(k,v)=>tx('readwrite',s=>s.put(v,k)),
+    clear:()=>tx('readwrite',s=>s.clear())
+  };
+})();
+
+/* ================= 狀態 ================= */
+let S=null;   // {pid, photos:{id:{data,time}}, startedAt, doneAt, redeemedAt, staff}
+let LOG=null; // 後台測試統計
+const $=id=>document.getElementById(id);
+const pad=n=>String(n).padStart(2,'0');
+const fmt=t=>{const d=new Date(t);return `${d.getMonth()+1}/${d.getDate()} ${pad(d.getHours())}:${pad(d.getMinutes())}`};
+const today=()=>{const d=new Date();return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`};
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),1800)}
+
+/* ================= 雲端（Firebase Realtime Database，用 REST：要存才連一下，不占同時連線） ================= */
+const CLOUD={
+  url:p=>`${CONFIG.dbURL}/${p}.json`,
+  async req(p,method,body){
+    const ctl=new AbortController(), t=setTimeout(()=>ctl.abort(),8000);
+    try{
+      const r=await fetch(this.url(p),{method,body:body===undefined?undefined:JSON.stringify(body),signal:ctl.signal});
+      if(!r.ok){const e=new Error('HTTP '+r.status);e.status=r.status;throw e}
+      return await r.json();
+    }finally{clearTimeout(t)}
+  },
+  get(p){return this.req(p,'GET')},
+  put(p,v){return this.req(p,'PUT',v)},
+  patch(p,v){return this.req(p,'PATCH',v)},
+  incr(p){return this.req(p,'PUT',{'.sv':{increment:1}})}
+};
+const rand=n=>{const a=new Uint8Array(n);crypto.getRandomValues(a);return [...a].map(x=>'abcdefghijkmnpqrstuvwxyz23456789'[x%32]).join('')};
+const newCode=()=>String(100000+Math.floor(Math.random()*900000));
+
+async function load(){
+  S=await DB.get('state');
+  LOG=await DB.get('log')||{days:{}};
+  REFS=await DB.get('refs')||{};
+  if(S&&!S.tok) S=null;   // 舊版測試資料不接
+  if(!S){
+    S={tok:rand(20),code:newCode(),photos:{},cloud:{},startedAt:Date.now(),day:today(),queue:[]};
+    S.queue.push({op:'claim'},{op:'patch',p:'players/'+S.tok,v:{code:S.code,created:S.startedAt,day:S.day}},{op:'incr',k:'start'});
+    await save(); bump('start');
+  }
+  S.queue=S.queue||[]; S.cloud=S.cloud||{};
+}
+async function save(){await DB.set('state',S)}
+async function bump(k){ // 本機備份統計（雲端連不上時後台看這個）
+  const d=today(); LOG.days[d]=LOG.days[d]||{};
+  LOG.days[d][k]=(LOG.days[d][k]||0)+1; await DB.set('log',LOG);
+}
+function q(...ops){S.queue.push(...ops);return save().then(flush)}
+let flushing=false;
+async function flush(){
+  if(flushing) return; flushing=true;
+  try{
+    while(S.queue.length){
+      const o=S.queue[0];
+      try{
+        if(o.op==='claim'){   // 搶玩家編號（規則：編號被用過就不能再寫）
+          try{await CLOUD.put('codes/'+S.code,S.tok)}
+          catch(e){ if(e.status===401||e.status===403){S.code=newCode();await CLOUD.patch('players/'+S.tok,{code:S.code}).catch(()=>{});render();continue} throw e }
+        }else if(o.op==='patch') await CLOUD.patch(o.p,o.v);
+        else if(o.op==='incr') await CLOUD.incr(`stats/${o.day||S.day||today()}/${o.k}`);
+      }catch(e){ if(e.status===401||e.status===403){console.warn('被規則擋下，略過',o,e)} else throw e }
+      S.queue.shift(); await save();
+    }
+    setSync(true);
+  }catch(e){ setSync(false) }
+  finally{ flushing=false }
+}
+function setSync(ok){const t=$('syncTxt');if(!t)return;const n=S.queue.length;
+  t.textContent=ok&&!n?'☁ 已同步到雲端':`⏳ 有 ${n} 筆還沒同步（網路恢復會自動補上，不影響兌換）`;}
+setInterval(()=>{if(S&&S.queue.length)flush()},15000);
+window.addEventListener('online',()=>S&&flush());
+
+/* ================= 畫面 ================= */
+function render(){
+  $('pidTxt').textContent=S.code; $('pidTxt2').textContent=S.code;
+  const g=$('grid'); g.innerHTML='';
+  let n=0;
+  CONFIG.chars.forEach(c=>{
+    const p=S.photos[c.id]||(S.cloud[c.id]&&{data:iconURL(c.id),check:S.cloud[c.id].check,fromCloud:1}); const el=document.createElement('div');
+    el.style.setProperty('--c',c.color);
+    if(p){ n++;
+      el.className='card done';
+      el.innerHTML=`<img class="ph" src="${p.data}" alt="" ${p.fromCloud?'style="object-fit:contain;padding:18px;background:#fff"':''}><div class="tag">✓ ${c.name}</div>${p.check==="review"?'<div class="rv">待確認</div>':""}`;
+      el.onclick=()=>{ if(S.redeemedAt) return toast('已兌換，不能再改囉'); if(confirm(`要重拍「${c.name}」嗎？`)) openCam(c) };
+    }else{
+      el.className='card';
+      el.innerHTML=`<img class="ic${REFS[c.id]?' real':''}" src="${iconURL(c.id)}" alt=""><div class="nm">${c.name}</div><div class="hint">${c.hint}</div><div class="go">📷 去拍</div>`;
+      el.onclick=()=>openCam(c);
+    }
+    g.appendChild(el);
+  });
+  $('barFill').style.width=(n/4*100)+'%'; $('progTxt').textContent=n+'/4';
+  const b=$('toRedeem');
+  if(S.redeemedAt){b.disabled=false;b.textContent='✓ 已兌換（點開看紀錄）';b.style.background='var(--ok)'}
+  else if(n===4){b.disabled=false;b.textContent='🎁 拍滿了！到服務台兌換';b.style.background=''}
+  else{b.disabled=true;b.textContent=`還差 ${4-n} 個角色`;b.style.background=''}
+}
+
+/* ================= 相機 ================= */
+let curChar=null, stream=null, pending=null;
+async function openCam(c){
+  curChar=c; $('camTitle').textContent='拍「'+c.name+'」';
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){return $('fallback').click()}
+  try{
+    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}},audio:false});
+    $('video').srcObject=stream; $('cam').classList.add('on');
+  }catch(e){
+    toast('相機打不開，改用系統相機'); $('fallback').click();
+  }
+}
+function closeCam(){ if(stream){stream.getTracks().forEach(t=>t.stop());stream=null} $('cam').classList.remove('on') }
+$('camClose').onclick=closeCam;
+$('shot').onclick=()=>{
+  const v=$('video'); if(!v.videoWidth) return;
+  const small=snapSmall(v,v.videoWidth,v.videoHeight);
+  const data=stampPhoto(v,v.videoWidth,v.videoHeight); closeCam(); showPrev(data,small);
+};
+$('fallback').onchange=e=>{
+  const f=e.target.files[0]; e.target.value=''; if(!f) return;
+  const img=new Image(); img.onload=()=>{showPrev(stampPhoto(img,img.naturalWidth,img.naturalHeight),snapSmall(img,img.naturalWidth,img.naturalHeight));URL.revokeObjectURL(img.src)};
+  img.src=URL.createObjectURL(f);
+};
+function stampPhoto(src,w,h){
+  const max=1080, k=Math.min(1,max/Math.max(w,h));
+  const cw=Math.round(w*k), ch=Math.round(h*k);
+  const cv=document.createElement('canvas'); cv.width=cw; cv.height=ch;
+  const x=cv.getContext('2d'); x.drawImage(src,0,0,cw,ch);
+  const fs=Math.round(cw*0.035), pd=fs*0.6;
+  const txt=`DG TAIWAN #${S.code}  ${new Date().toLocaleString('zh-TW',{hour12:false})}`;
+  x.font=`bold ${fs}px sans-serif`; const tw=x.measureText(txt).width;
+  x.fillStyle='rgba(0,0,0,.55)'; x.fillRect(0,ch-fs-pd*2,tw+pd*2,fs+pd*2);
+  x.fillStyle='#fff'; x.textBaseline='top'; x.fillText(txt,pd,ch-fs-pd);
+  return cv.toDataURL('image/jpeg',0.72);   // 約 100–200KB，存在手機 IndexedDB
+}
+let pendingCheck=null;
+async function showPrev(data,small){
+  pending=data; pendingCheck=null; $('prevImg').src=data; $('prev').classList.add('on');
+  const r=$('prevRes'); r.className='res'; r.innerHTML='🔍 判斷中…'; $('useIt').disabled=true;
+  let out; try{out=await recognize(small,curChar.id)}catch(e){out={level:'review',score:0,by:'錯誤'}}
+  pendingCheck=out.level==='ok'?'ok':'review'; $('useIt').disabled=false;
+  r.className='res '+out.level;
+  if(out.level==='ok') r.innerHTML=`✓ 看起來是「${curChar.name}」<small>把握度 ${Math.round(out.score*100)}%</small>`;
+  else if(out.level==='review') r.innerHTML=`⚠ 不太確定是不是「${curChar.name}」<small>可以先存，服務台會再幫你看；或靠近一點重拍</small>`;
+  else r.innerHTML=`✗ 好像沒拍到「${curChar.name}」${out.guess?`<small>比較像「${out.guess}」，要不要重拍？（還是可以先存）</small>`:'<small>建議靠近一點、角色放畫面中間重拍（還是可以先存）</small>'}`;
+}
+$('retake').onclick=()=>{$('prev').classList.remove('on');openCam(curChar)};
+$('useIt').onclick=async()=>{
+    S.photos[curChar.id]={data:pending,time:Date.now(),check:pendingCheck||'review'}; pending=null;
+  const ck=S.photos[curChar.id].check, cnt=()=>CONFIG.chars.filter(c=>S.photos[c.id]||S.cloud[c.id]).length;
+  S.cloud[curChar.id]={t:Date.now(),check:ck};
+  const ops=[{op:'patch',p:`players/${S.tok}/cells/${curChar.id}`,v:{t:Date.now(),check:ck}},{op:'incr',k:curChar.id+'_shot',day:today()},{op:'incr',k:curChar.id+(ck==='ok'?'_ok':'_rv'),day:today()}];
+  bump(curChar.id+'_shot'); bump(curChar.id+(ck==='ok'?'_ok':'_rv'));
+  if(cnt()===4 && !S.doneAt){S.doneAt=Date.now();bump('done');ops.push({op:'patch',p:'players/'+S.tok,v:{done:S.doneAt}},{op:'incr',k:'done',day:today()})}
+  $('prev').classList.remove('on'); render(); q(...ops);
+  toast(cnt()===4?'🎉 四個都找到了！':'✓ 已收集「'+curChar.name+'」');
+};
+
+/* ================= 兌換 ================= */
+let clockT=null;
+function openRedeem(){
+  const rg=$('rgrid'); rg.innerHTML='';
+  CONFIG.chars.forEach(c=>{const p=S.photos[c.id]||(S.cloud[c.id]&&{data:iconURL(c.id),check:S.cloud[c.id].check});if(!p)return;const d=document.createElement('div');d.style.setProperty('--c',c.color);d.innerHTML=`<img src="${p.data}"><span>${c.name}</span>${p.check==='review'?'<span class="rv">待確認</span>':''}`;rg.appendChild(d)});
+  const body=$('redBody');
+  const reviewN=CONFIG.chars.filter(c=>(S.photos[c.id]||S.cloud[c.id]||{}).check==='review').length;
+  const cloudOnly=CONFIG.chars.filter(c=>!S.photos[c.id]&&S.cloud[c.id]).length;
+  if(S.redeemedAt){
+    body.innerHTML=`<div class="stamp"><b>已兌換</b><small>${fmt(S.redeemedAt)}</small><small>核銷人員 ${S.staff}</small></div>`;
+  }else{
+    body.innerHTML=`<div class="check"><b>工作人員請確認：</b><br>☐ 四張都是不同角色${reviewN?`（<b style="color:#8a5a00">有 ${reviewN} 張系統不確定，請特別看一下</b>）`:'（系統都已自動確認）'}<br>☐ 照片上有這個玩家編號和今天的時間${cloudOnly?`（<b>有 ${cloudOnly} 格是從雲端接回的，照片在舊手機</b>）`:''}<br>☐ 下面的時間有在跳動（不是截圖）</div>
+    <button class="big" id="doRedeem" style="background:var(--ok)">✓ 工作人員按這裡核銷</button>`;
+    $('doRedeem').onclick=()=>askPin('redeem');
+  }
+  $('red').classList.add('on');
+  const tick=()=>{const d=new Date();$('clock').textContent=`${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`};
+  tick(); clockT=setInterval(tick,1000);
+}
+$('redBack').onclick=()=>{$('red').classList.remove('on');clearInterval(clockT)};
+$('toRedeem').onclick=openRedeem;
+
+/* ================= 密碼鍵盤 ================= */
+let pinBuf='', pinMode='';
+(()=>{const k=$('keys');['1','2','3','4','5','6','7','8','9','清除','0','⌫'].forEach(t=>{const b=document.createElement('button');b.textContent=t;if(t.length>1)b.style.fontSize='15px';b.onclick=()=>pinKey(t);k.appendChild(b)})})();
+function askPin(mode){
+  pinMode=mode; pinBuf=''; drawDots(); $('pinErr').textContent='';
+  $('pinTitle').textContent=mode==='redeem'?'工作人員核銷':'進入後台';
+  $('pinSub').textContent='請輸入你的四碼密碼（測試版：0000）';
+  $('pin').classList.add('on');
+}
+function drawDots(){[...$('dots').children].forEach((d,i)=>d.classList.toggle('f',i<pinBuf.length))}
+async function pinKey(t){
+  if(t==='清除')pinBuf='';else if(t==='⌫')pinBuf=pinBuf.slice(0,-1);else if(pinBuf.length<4)pinBuf+=t;
+  drawDots();
+  if(pinBuf.length===4){
+    if(!CONFIG.staffPins[pinBuf]){$('pinErr').textContent='密碼不對，再試一次';pinBuf='';setTimeout(drawDots,250);return}
+    $('pin').classList.remove('on');
+    if(pinMode==='redeem'){
+      toast('檢查中…');
+      try{
+        const [st,me]=await Promise.all([CLOUD.get(`stats/${today()}/red`),CLOUD.get('players/'+S.tok)]);
+        if((st||0)>=CONFIG.dailyLimit){alert('今天的獎品已經換完了');return}
+        if(me&&me.redeemed){S.redeemedAt=me.redeemedAt;S.staff=me.staff;await save();openRedeem();render();alert('這個玩家編號已經兌換過了（'+fmt(me.redeemedAt)+'）');return}
+      }catch(e){ if(!confirm('現在連不上雲端，沒辦法確認有沒有換過。\n確定要直接核銷嗎？（網路恢復後會自動補記）')) return }
+      S.redeemedAt=Date.now(); S.staff=CONFIG.staffPins[pinBuf]; bump('red');
+      await q({op:'patch',p:'players/'+S.tok,v:{redeemed:true,redeemedAt:S.redeemedAt,staff:S.staff}},{op:'incr',k:'red',day:today()});
+      openRedeem(); render(); toast('核銷完成，請發獎品 🎁');
+    }else{ showAdmin(true) }
+  }
+}
+$('pinCancel').onclick=()=>$('pin').classList.remove('on');
+
+/* ================= 後台 ================= */
+let adminT=null;
+function showAdmin(on){
+  $('player').style.display=on?'none':''; $('admin').style.display=on?'':'none';
+  clearInterval(adminT);
+  if(on){drawAdmin();drawRefs();adminT=setInterval(drawAdmin,10000)} else if(location.hash==='#admin') history.replaceState(null,'',location.pathname);
+}
+async function drawAdmin(){
+  let all=null, src='雲端（全場）';
+  try{all=await CLOUD.get('stats')||{}}catch(e){LOG=await DB.get('log')||{days:{}};all=LOG.days;src='⚠ 連不上雲端，只顯示這支手機'}
+  window._stats=all;
+  const d=all[today()]||{}, g=k=>d[k]||0;
+  $('sStart').textContent=g('start'); $('sDone').textContent=g('done'); $('sRed').textContent=g('red');
+  $('sLeft').textContent=Math.max(0,CONFIG.dailyLimit-g('red'));
+  $('charTbl').innerHTML=CONFIG.chars.map(c=>`<tr><td style="color:${c.color};font-weight:800">${c.name}</td><td>${g(c.id+'_shot')}</td><td>${g(c.id+'_ok')}</td><td>${g(c.id+'_rv')}</td></tr>`).join('');
+  $('dayTbl').innerHTML=Object.keys(all).sort().reverse().map(k=>`<tr><td>${k}</td><td>${all[k].start||0}</td><td>${all[k].done||0}</td><td>${all[k].red||0}</td></tr>`).join('')||'<tr><td colspan="4">還沒有資料</td></tr>';
+  $('lastUp').textContent=new Date().toLocaleString('zh-TW',{hour12:false})+'｜'+src;
+}
+$('refresh').onclick=()=>{drawAdmin();toast('已更新')};
+$('csvBtn').onclick=()=>{
+  const all=window._stats||{}, cols=['start','done','red',...CONFIG.chars.flatMap(c=>[c.id+'_shot',c.id+'_ok',c.id+'_rv'])];
+  const head=['日期','開始玩','拍滿四格','已兌換',...CONFIG.chars.flatMap(c=>[c.name+' 被拍',c.name+' 自動打勾',c.name+' 待確認'])];
+  const rows=Object.keys(all).sort().map(k=>[k,...cols.map(c=>all[k][c]||0)]);
+  const csv='\ufeff'+[head,...rows].map(r=>r.join(',')).join('\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download=`DG找角色_每日統計_${today()}.csv`;a.click();
+};
+$('recGo').onclick=async()=>{
+  const code=$('recCode').value.trim(), out=$('recOut');
+  if(!/^\d{6}$/.test(code)){out.textContent='請輸入六碼數字';return}
+  out.textContent='查詢中…';
+  try{
+    const tok=await CLOUD.get('codes/'+code); if(!tok){out.textContent='查不到這個編號';return}
+    const pl=await CLOUD.get('players/'+tok)||{}; const cells=pl.cells||{};
+    const names=CONFIG.chars.filter(c=>cells[c.id]).map(c=>c.name);
+    out.innerHTML=`找到了：已拍 <b>${names.length}</b> 格（${names.join('、')||'無'}）${pl.redeemed?`<br><b style="color:#b42318">⚠ 已在 ${fmt(pl.redeemedAt)} 兌換過</b>`:''}`;
+    if(!confirm(`要把編號 ${code} 的進度接到這支手機嗎？\n這支手機原本的進度會被換掉。`)) return;
+    S={tok,code,photos:{},cloud:cells,startedAt:pl.created||Date.now(),day:pl.day||today(),doneAt:pl.done,redeemedAt:pl.redeemed?pl.redeemedAt:null,staff:pl.staff,queue:[]};
+    await save(); render(); showAdmin(false); toast('已接回編號 '+code+' 的進度');
+  }catch(e){out.textContent='連不上雲端，請稍後再試'}
+};
+$('adminBack').onclick=()=>showAdmin(false);
+$('adminLink').onclick=e=>{e.preventDefault();askPin('admin')};
+$('resetMe').onclick=async()=>{if(!confirm('確定清空這支手機的測試資料？照片和兌換紀錄都會刪掉。'))return;const keep=REFS;await DB.clear();await DB.set('refs',keep);S=null;await load();render();flush();showAdmin(false);toast('已清空，可以重新玩')};
+
+/* ================= 角色辨識 ================= */
+function snapSmall(src,w,h){ // 縮小一份給辨識用（224×224，置中裁切）
+  const n=224, m=Math.min(w,h), cv=document.createElement('canvas'); cv.width=cv.height=n;
+  cv.getContext('2d').drawImage(src,(w-m)/2,(h-m)/2,m,m,0,0,n,n); return cv;
+}
+const inHue=(h,[a,z])=>a<=z?(h>=a&&h<=z):(h>=a||h<=z);   // 支援跨 0° 的範圍（粉紅、紅）
+function sig(c){const r=REFS[c.id];return r&&r.hue?r:{hue:c.hue,minS:c.minS,minV:0.70}}
+// 從上傳的角色圖學顏色：找最主要的色相，算出範圍與最低飽和度、亮度
+function learnColor(img){
+  const n=160,k=Math.min(1,n/Math.max(img.naturalWidth,img.naturalHeight));
+  const w=Math.max(1,Math.round(img.naturalWidth*k)),h=Math.max(1,Math.round(img.naturalHeight*k));
+  const cv=document.createElement('canvas');cv.width=w;cv.height=h;const x=cv.getContext('2d');x.drawImage(img,0,0,w,h);
+  const d=x.getImageData(0,0,w,h).data, bins=new Array(36).fill(0), px=[];
+  for(let i=0;i<d.length;i+=4){
+    if(d[i+3]<128) continue;
+    const r=d[i]/255,g=d[i+1]/255,b=d[i+2]/255,mx=Math.max(r,g,b),mn=Math.min(r,g,b),df=mx-mn;
+    if(mx<0.5||!df||df/mx<0.3) continue;   // 白、黑、灰（眼睛、線條、木頭）不算
+    let hh=mx===r?((g-b)/df)%6:mx===g?(b-r)/df+2:(r-g)/df+4;hh*=60;if(hh<0)hh+=360;
+    bins[Math.floor(hh/10)%36]++; px.push([hh,df/mx,mx]);
+  }
+  if(px.length<30) return null;
+  let pk=0;bins.forEach((v,i)=>{if(v>bins[pk])pk=i});
+  let lo=pk,hi=pk;
+  while(bins[(lo+35)%36]>=bins[pk]*0.2&&((pk-lo+36)%36)<4) lo=(lo+35)%36;
+  while(bins[(hi+1)%36]>=bins[pk]*0.2&&((hi-pk+36)%36)<4) hi=(hi+1)%36;
+  const a=((lo*10-6)+360)%360, z=((hi+1)*10+6)%360, hue=[a,z];
+  const mine=px.filter(p=>inHue(p[0],hue)), q=(arr,t)=>{arr.sort((m,n)=>m-n);return arr[Math.floor(arr.length*t)]};
+  const minS=Math.max(0.25,q(mine.map(p=>p[1]),0.5)*0.7), minV=Math.max(0.55,q(mine.map(p=>p[2]),0.5)*0.78); // 用中位數，避免把木頭色也學進去
+  const share=mine.length/px.length;
+  return {hue,minS:+minS.toFixed(2),minV:+minV.toFixed(2),share};
+}
+function hueColor(k){const[a,z]=k.hue;const m=a<=z?(a+z)/2:((a+z+360)/2)%360;return `hsl(${m},${Math.round(k.minS*100+20)}%,55%)`}
+function drawRefs(){
+  $('refList').innerHTML=CONFIG.chars.map(c=>{const r=REFS[c.id],k=sig(c);
+    return `<div class="ref" style="--c:${c.color}"><div class="th" style="background-image:url('${iconURL(c.id)}')"></div>
+    <div class="tx"><b>${c.name}</b>${r?'　✓ 已上傳':'　（還沒上傳，用預設顏色）'}<br>
+    學到的顏色：<span class="sw" style="background:linear-gradient(90deg,hsl(${k.hue[0]},80%,55%),${hueColor(k)},hsl(${k.hue[1]},80%,55%))"></span> 色相 ${k.hue[0]}°～${k.hue[1]}°</div>
+    <label>${r?'換圖':'上傳'}<input type="file" accept="image/*" hidden data-id="${c.id}"></label></div>`}).join('')
+  +`<button class="ghost" id="clearRefs" style="font-size:13px;padding:8px">清除上傳的角色圖</button>`;
+  $('refList').querySelectorAll('input[type=file]').forEach(inp=>inp.onchange=e=>{
+    const f=e.target.files[0];if(!f)return;const id=e.target.dataset.id;
+    const rd=new FileReader();rd.onload=()=>{const img=new Image();img.onload=async()=>{
+      const k=learnColor(img); if(!k){alert('這張圖找不到明顯的顏色，請換一張角色比較大、顏色比較清楚的圖');return}
+      // 存一份縮小的圖（最長 400px）在手機的 IndexedDB
+      const m=Math.min(1,400/Math.max(img.naturalWidth,img.naturalHeight)),cv=document.createElement('canvas');
+      cv.width=Math.round(img.naturalWidth*m);cv.height=Math.round(img.naturalHeight*m);cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);
+      REFS[id]={img:cv.toDataURL('image/png'),...k};await DB.set('refs',REFS);drawRefs();render();
+      const nm=CONFIG.chars.find(c=>c.id===id).name;
+      toast(k.share<0.5?`已學「${nm}」，但圖裡顏色很雜，建議換去背圖`:`已學會「${nm}」的顏色`);
+    };img.src=rd.result};rd.readAsDataURL(f);
+  });
+  $('clearRefs').onclick=async()=>{if(!confirm('清除所有上傳的角色圖？'))return;REFS={};await DB.set('refs',REFS);drawRefs();render();toast('已清除，改回預設')};
+}
+function colorScores(cv){ // 每個角色的顏色占畫面多少
+  const x=cv.getContext('2d'), d=x.getImageData(0,0,cv.width,cv.height).data, cnt={}, tot=d.length/4;
+  CONFIG.chars.forEach(c=>cnt[c.id]=0);
+  for(let i=0;i<d.length;i+=4){
+    const r=d[i]/255,g=d[i+1]/255,b=d[i+2]/255, mx=Math.max(r,g,b), mn=Math.min(r,g,b), df=mx-mn;
+    if(mx<0.55||df/mx<0.25) continue;              // 太暗或太灰先跳過
+    const sat=df/mx;
+    let h= mx===r?((g-b)/df)%6 : mx===g?(b-r)/df+2 : (r-g)/df+4; h*=60; if(h<0)h+=360;
+    for(const c of CONFIG.chars){const k=sig(c); if(inHue(h,k.hue)&&sat>=k.minS&&mx>=k.minV){cnt[c.id]++;break}}
+  }
+  const out={}; for(const k in cnt) out[k]=cnt[k]/tot; return out;
+}
+let tmModel=null, tmLoading=null;
+function loadScript(u){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=u;s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
+async function getTM(){
+  const u=CONFIG.recog.tmModelURL; if(!u) return null; if(tmModel) return tmModel;
+  if(!tmLoading) tmLoading=(async()=>{
+    await loadScript('https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@1.3.1/dist/tf.min.js');
+    await loadScript('https://cdn.jsdelivr.net/npm/@teachablemachine/image@0.8/dist/teachablemachine-image.min.js');
+    const b=u.endsWith('/')?u:u+'/'; tmModel=await tmImage.load(b+'model.json',b+'metadata.json'); return tmModel;
+  })();
+  return tmLoading;
+}
+async function recognize(cv,charId){
+  const R=CONFIG.recog, me=CONFIG.chars.find(c=>c.id===charId);
+  let m=null; try{m=await getTM()}catch(e){console.warn('模型載入失敗，改用顏色判斷',e)}
+  if(m){ // 模型判斷：類別名稱用角色 id 或角色名字都可以
+    const pr=await m.predict(cv); const map={};
+    pr.forEach(p=>{const c=CONFIG.chars.find(c=>c.id===p.className||c.name===p.className); if(c) map[c.id]=p.probability});
+    const sc=map[charId]||0, best=Object.entries(map).sort((a,b)=>b[1]-a[1])[0];
+    const level=sc>=R.okTM?'ok':sc>=R.reviewTM?'review':'no';
+    return {level,score:sc,by:'模型',all:map,guess:best&&best[0]!==charId&&best[1]>=R.reviewTM?CONFIG.chars.find(c=>c.id===best[0]).name:''};
+  }
+  const all=colorScores(cv), sc=all[charId]||0, best=Object.entries(all).sort((a,b)=>b[1]-a[1])[0];
+  const level=sc>=R.okColor?'ok':sc>=R.reviewColor?'review':'no';
+  return {level,score:Math.min(1,sc/R.okColor*0.8),raw:sc,by:'顏色',all,
+          guess:best&&best[0]!==charId&&best[1]>=R.okColor?CONFIG.chars.find(c=>c.id===best[0]).name:''};
+}
+// 後台辨識測試
+(()=>{
+  $('testChar').innerHTML=CONFIG.chars.map(c=>`<option value="${c.id}">${c.name}</option>`).join('');
+  $('recogMode').textContent=CONFIG.recog.tmModelURL?'Teachable Machine 模型':'顏色（依上傳的角色圖自動學）';
+  $('testFile').onchange=e=>{
+    const f=e.target.files[0]; e.target.value=''; if(!f) return;
+    const img=new Image(); img.onload=async()=>{
+      $('testImg').src=img.src; $('testImg').style.display='block';
+      const cid=$('testChar').value, out=await recognize(snapSmall(img,img.naturalWidth,img.naturalHeight),cid);
+      const nm=CONFIG.chars.find(c=>c.id===cid).name;
+      const verdict=out.level==='ok'?`<b style="color:#13734a">✓ 判斷是「${nm}」，自動打勾</b>`:out.level==='review'?`<b style="color:#8a5a00">⚠ 不確定，標「待確認」</b>`:`<b style="color:#b42318">✗ 判斷不是「${nm}」</b>`;
+      const mx=out.by==='顏色'?Math.max(0.12,...Object.values(out.all)):1;
+      $('testOut').innerHTML=verdict+`<div style="margin-top:6px">各角色${out.by==='顏色'?'顏色占畫面比例':'把握度'}：</div>`+
+        CONFIG.chars.map(c=>{const v=out.all[c.id]||0;return `<div class="sc"><span style="color:${c.color}">${c.name}</span><i><b style="width:${Math.min(100,v/mx*100)}%;background:${c.color}"></b></i><em>${(v*100).toFixed(1)}%</em></div>`}).join('');
+    }; img.src=URL.createObjectURL(f);
+  };
+})();
+
+/* ================= LINE / FB / IG 內建瀏覽器偵測 ================= */
+(()=>{const u=navigator.userAgent;let n='';if(/Line\//i.test(u))n='LINE';else if(/FBAN|FBAV/i.test(u))n='Facebook';else if(/Instagram/i.test(u))n='Instagram';
+ if(n){$('inappName').textContent=n;$('inapp').style.display='block'}})();
+
+/* ================= 啟動 ================= */
+(async()=>{
+  try{await load()}catch(e){alert('這個瀏覽器不能存資料（可能是無痕模式），請換一般模式開啟');return}
+  render(); flush();
+  if(location.hash==='#admin') askPin('admin');
+})();
+</script>
+</body>
+</html>
