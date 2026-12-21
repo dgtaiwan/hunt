@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>DG HUNT 角色獵人 V5 TEST</title>
+<title>DG HUNT 角色獵人</title>
 <style>
 :root{
   --pink:#ef6fa8;--yellow:#f6c21c;--blue:#3fa6dc;--orange:#f2831f;
@@ -120,7 +120,6 @@ th,td{border:1px solid var(--line);padding:6px;text-align:center}
 </style>
 </head>
 <body>
-<div class="testbar">🧪 <b>TEST 測試版 V5</b>｜已連 Firebase（全場共用）｜角色圖只存在這支手機｜工作人員密碼：0000</div>
 
 <!-- ============ 民眾畫面 ============ -->
 <div id="player" class="wrap">
@@ -129,7 +128,7 @@ th,td{border:1px solid var(--line);padding:6px;text-align:center}
     <div class="logo"><span>DG</span> <span>TAIWAN</span><span class="t">找角色大作戰</span></div>
     <div class="sub">四個角色藏在展場裡，每個角色有 2 隻，拍到哪一隻都算！</div>
     <div class="pid">我的玩家編號 <b id="pidTxt">------</b></div>
-    <div id="syncTxt" style="font-size:12px;color:var(--muted);margin-top:6px">☁ 連線中…</div>
+    <div id="syncTxt" style="font-size:12px;color:var(--muted);margin-top:8px;display:flex;align-items:center;justify-content:center;gap:6px"><i id="syncDot" style="width:9px;height:9px;border-radius:50%;background:#cfc4b3;display:inline-block"></i><span id="syncWord">同步</span></div>
   </header>
 
   <div class="how"><ol>
@@ -145,7 +144,7 @@ th,td{border:1px solid var(--line);padding:6px;text-align:center}
   <div class="foot">
     進度存在這支手機的瀏覽器裡，關掉網頁再打開也還在。<br>
     換手機或進度不見了？到服務台報玩家編號，工作人員可以幫你接回去。<br>
-    <a href="#admin" id="adminLink">工作人員後台</a>　·　V5 TEST
+    <a href="#admin" id="adminLink">工作人員後台</a>　·　V7
   </div>
 </div>
 
@@ -190,9 +189,18 @@ th,td{border:1px solid var(--line);padding:6px;text-align:center}
 
 <!-- ============ 後台 ============ -->
 <div id="admin" class="wrap" style="display:none">
-  <header><div class="logo" style="font-size:24px">工作人員後台</div><div class="sub">V5 TEST｜數字是全場所有手機加總（Firebase）</div></header>
+  <header><div class="logo" style="font-size:24px">工作人員後台</div><div class="sub">V7｜數字是全場所有手機加總（Firebase）</div></header>
   <div class="note">📌 資料會自動更新（每 10 秒）。如果時間看起來不對，請按「立即更新」。<br>最後更新：<b id="lastUp">-</b></div>
   <button class="ghost" id="refresh">立即更新</button>
+  <div class="stat" style="margin-top:12px;border-color:#22a06b">
+    <div style="display:flex;justify-content:space-between;align-items:flex-end">
+      <div><small><span class="pulse" style="width:10px;height:10px"></span>現在在線上</small><b id="sOnline" style="font-size:44px;color:#13734a">-</b></div>
+      <div style="text-align:right"><small>今天最多同時</small><b id="sPeak" style="font-size:24px">-</b><small id="sPeakT"></small></div>
+    </div>
+    <small>「在線上」＝網頁開著、最近 2 分半內有跟雲端報到的手機</small>
+    <div id="onChart" style="margin-top:10px"></div>
+    <small>每 5 分鐘記一次（後台有人開著的時候才會記）</small>
+  </div>
   <div class="stats">
     <div class="stat"><small>開始玩</small><b id="sStart">0</b></div>
     <div class="stat"><small>拍滿四格</small><b id="sDone">0</b></div>
@@ -235,8 +243,8 @@ th,td{border:1px solid var(--line);padding:6px;text-align:center}
 <script>
 /* ================= 設定（之後換正式圖、改密碼都在這裡） ================= */
 const CONFIG = {
-  version: 'V5 TEST',
-  staffPins: {'0000':'測試人員'}, // 工作人員四碼密碼 → 名字（畫面只顯示名字，不顯示密碼）
+  version: 'V7',
+  staffPins: {'0000':'工作人員'}, // 工作人員四碼密碼 → 名字（畫面只顯示名字，不顯示密碼）
   dbURL: 'https://dgtaiwan-eecb1-default-rtdb.asia-southeast1.firebasedatabase.app',
   dailyLimit: 300,              // 每日獎品數量
   recog: {
@@ -289,16 +297,16 @@ function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clear
 
 /* ================= 雲端（Firebase Realtime Database，用 REST：要存才連一下，不占同時連線） ================= */
 const CLOUD={
-  url:p=>`${CONFIG.dbURL}/${p}.json`,
-  async req(p,method,body){
+  url:(p,qs)=>`${CONFIG.dbURL}/${p}.json`+(qs?'?'+qs:''),
+  async req(p,method,body,qs){
     const ctl=new AbortController(), t=setTimeout(()=>ctl.abort(),8000);
     try{
-      const r=await fetch(this.url(p),{method,body:body===undefined?undefined:JSON.stringify(body),signal:ctl.signal});
+      const r=await fetch(this.url(p,qs),{method,body:body===undefined?undefined:JSON.stringify(body),signal:ctl.signal});
       if(!r.ok){const e=new Error('HTTP '+r.status);e.status=r.status;throw e}
       return await r.json();
     }finally{clearTimeout(t)}
   },
-  get(p){return this.req(p,'GET')},
+  get(p,qs){return this.req(p,'GET',undefined,qs)},
   put(p,v){return this.req(p,'PUT',v)},
   patch(p,v){return this.req(p,'PATCH',v)},
   incr(p){return this.req(p,'PUT',{'.sv':{increment:1}})}
@@ -343,9 +351,18 @@ async function flush(){
   }catch(e){ setSync(false) }
   finally{ flushing=false }
 }
-function setSync(ok){const t=$('syncTxt');if(!t)return;const n=S.queue.length;
-  t.textContent=ok&&!n?'☁ 已同步到雲端':`⏳ 有 ${n} 筆還沒同步（網路恢復會自動補上，不影響兌換）`;}
+function setSync(ok){const d=$('syncDot');if(!d)return;const good=ok&&!S.queue.length;
+  d.style.background=good?'#22a06b':'#f2a516'; d.style.boxShadow=good?'0 0 6px #22a06b':'none';
+  $('syncWord').textContent=good?'同步':'同步中';}
 setInterval(()=>{if(S&&S.queue.length)flush()},15000);
+/* ===== 在線報到：網頁開著時每 60 秒報到一次（用另一組亂數，不暴露玩家身分碼） ===== */
+async function beat(){
+  if(!S||document.visibilityState!=='visible'||$('admin').style.display!=='none') return;
+  if(!S.sid){S.sid=rand(12);save()}
+  try{await CLOUD.put('presence/'+S.sid,{'.sv':'timestamp'})}catch(e){}
+}
+setInterval(beat,60000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')beat()});
 window.addEventListener('online',()=>S&&flush());
 
 /* ================= 畫面 ================= */
@@ -461,7 +478,7 @@ let pinBuf='', pinMode='';
 function askPin(mode){
   pinMode=mode; pinBuf=''; drawDots(); $('pinErr').textContent='';
   $('pinTitle').textContent=mode==='redeem'?'工作人員核銷':'進入後台';
-  $('pinSub').textContent='請輸入你的四碼密碼（測試版：0000）';
+  $('pinSub').textContent='請輸入工作人員密碼';
   $('pin').classList.add('on');
 }
 function drawDots(){[...$('dots').children].forEach((d,i)=>d.classList.toggle('f',i<pinBuf.length))}
@@ -503,8 +520,28 @@ async function drawAdmin(){
   $('charTbl').innerHTML=CONFIG.chars.map(c=>`<tr><td style="color:${c.color};font-weight:800">${c.name}</td><td>${g(c.id+'_shot')}</td><td>${g(c.id+'_ok')}</td><td>${g(c.id+'_rv')}</td></tr>`).join('');
   $('dayTbl').innerHTML=Object.keys(all).sort().reverse().map(k=>`<tr><td>${k}</td><td>${all[k].start||0}</td><td>${all[k].done||0}</td><td>${all[k].red||0}</td></tr>`).join('')||'<tr><td colspan="4">還沒有資料</td></tr>';
   $('lastUp').textContent=new Date().toLocaleString('zh-TW',{hour12:false})+'｜'+src;
+  drawOnline();
 }
 $('refresh').onclick=()=>{drawAdmin();toast('已更新')};
+let lastSlot='';
+async function drawOnline(){
+  try{
+    const since=Date.now()-150000;
+    const on=await CLOUD.get('presence','orderBy='+encodeURIComponent('"$value"')+'&startAt='+since)||{};
+    const n=Object.keys(on).length; $('sOnline').textContent=n;
+    const d=new Date(), slot=pad(d.getHours())+pad(Math.floor(d.getMinutes()/5)*5);
+    if(slot!==lastSlot||n>0){ lastSlot=slot; await CLOUD.put(`online/${today()}/${slot}`,n).catch(()=>{}) }
+    const day=await CLOUD.get(`online/${today()}`)||{};
+    const ks=Object.keys(day).sort(); let pk=0,pt='';
+    ks.forEach(k=>{if(day[k]>pk){pk=day[k];pt=k}});
+    $('sPeak').textContent=pk; $('sPeakT').textContent=pt?` 在 ${pt.slice(0,2)}:${pt.slice(2)}`:'';
+    if(!ks.length){$('onChart').innerHTML='';return}
+    const W=320,H=90,mx=Math.max(1,pk), bw=Math.max(2,Math.min(14,W/ks.length-1));
+    $('onChart').innerHTML=`<svg viewBox="0 0 ${W} ${H+16}" width="100%">`+ks.map((k,i)=>{const h=Math.round(day[k]/mx*H);const x=i*(W/ks.length);
+      return `<rect x="${x}" y="${H-h}" width="${bw}" height="${h}" rx="2" fill="${k===pt?'#22a06b':'#9fd9bd'}"><title>${k.slice(0,2)}:${k.slice(2)}　${day[k]} 人</title></rect>`}).join('')
+      +`<text x="0" y="${H+13}" font-size="10" fill="#7b6f8a">${ks[0].slice(0,2)}:${ks[0].slice(2)}</text><text x="${W}" y="${H+13}" font-size="10" fill="#7b6f8a" text-anchor="end">${ks[ks.length-1].slice(0,2)}:${ks[ks.length-1].slice(2)}</text></svg>`;
+  }catch(e){$('sOnline').textContent='?'}
+}
 $('csvBtn').onclick=()=>{
   const all=window._stats||{}, cols=['start','done','red',...CONFIG.chars.flatMap(c=>[c.id+'_shot',c.id+'_ok',c.id+'_rv'])];
   const head=['日期','開始玩','拍滿四格','已兌換',...CONFIG.chars.flatMap(c=>[c.name+' 被拍',c.name+' 自動打勾',c.name+' 待確認'])];
@@ -646,7 +683,7 @@ async function recognize(cv,charId){
 /* ================= 啟動 ================= */
 (async()=>{
   try{await load()}catch(e){alert('這個瀏覽器不能存資料（可能是無痕模式），請換一般模式開啟');return}
-  render(); flush();
+  render(); flush(); beat();
   if(location.hash==='#admin') askPin('admin');
 })();
 </script>
