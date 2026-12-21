@@ -154,7 +154,7 @@ th,td{border:1px solid var(--line);padding:6px;text-align:center}
   <div class="foot">
     進度存在這支手機的瀏覽器裡，關掉網頁再打開也還在。<br>
     請用<b>同一支手機、同一個瀏覽器</b>拍完四格，換手機的話要重新拍。<br>
-    <a href="#admin" id="adminLink">工作人員後台</a>　·　V13
+    <a href="#admin" id="adminLink">工作人員後台</a>　·　V14
   </div>
 </div>
 
@@ -199,7 +199,7 @@ th,td{border:1px solid var(--line);padding:6px;text-align:center}
 
 <!-- ============ 後台 ============ -->
 <div id="admin" class="wrap" style="display:none">
-  <header><div class="logo" style="font-size:24px">工作人員後台</div><div class="sub">V13｜數字是全場所有手機加總（Firebase）</div></header>
+  <header><div class="logo" style="font-size:24px">工作人員後台</div><div class="sub">V14｜數字是全場所有手機加總（Firebase）</div></header>
   <div class="note">📌 資料會自動更新（每 30 秒）。如果時間看起來不對，請按「立即更新」。<br>最後更新：<b id="lastUp">-</b></div>
   <button class="ghost" id="refresh">立即更新</button>
   <div class="stat" style="margin-top:12px;border-color:#22a06b">
@@ -233,7 +233,7 @@ th,td{border:1px solid var(--line);padding:6px;text-align:center}
 <script>
 /* ================= 設定（之後換正式圖、改密碼都在這裡） ================= */
 const CONFIG = {
-  version: 'V13',
+  version: 'V14',
   // 工作人員密碼不寫在這裡：由 Firebase 規則判斷對不對（要改密碼請改 Firebase 規則）
   dbURL: 'https://dgtaiwan-eecb1-default-rtdb.asia-southeast1.firebasedatabase.app',
   dailyLimit: 300,              // 每日獎品數量
@@ -367,9 +367,9 @@ window.addEventListener('online',()=>S&&flush());
 
 /* ================= 畫面 ================= */
 const isOk=p=>p&&(p.check==='ok'||p.check==='staff');
-/* ===== 四格都確認：播一次慶祝動畫（沒聲音，播完就消失，每支手機只播一次） ===== */
+/* ===== 民眾拍完第四格、而且四張都是系統自動判定正確：播一次慶祝動畫（沒聲音，播完就消失，每支手機只播一次） ===== */
 function maybeCelebrate(){
-  if(S.celebrated||S.redeemedAt||!CONFIG.chars.every(c=>isOk(S.photos[c.id]))) return;
+  if(S.celebrated||S.redeemedAt||!CONFIG.chars.every(c=>S.photos[c.id]&&S.photos[c.id].check==='ok')) return;
   S.celebrated=Date.now(); save();
   const ov=$('cele'), v=$('celeV');
   const close=()=>{ov.style.opacity=0;setTimeout(()=>{ov.classList.remove('on');ov.style.opacity=1;v.pause();v.removeAttribute('src');v.load()},500)};
@@ -507,7 +507,7 @@ async function staffJudge(id,yes){
     q({op:'patch',p:`players/${S.tok}/cells`,v:{[id]:null}},{op:'incr',k:id+'_staffno',day:today()});
     toast(`「${c.name}」那格已清掉，請民眾重拍`);
   }
-  await save(); render(); openRedeem(); if(yes) maybeCelebrate();
+  await save(); render(); openRedeem();
   if(!CONFIG.chars.some(x=>S.photos[x.id]&&!isOk(S.photos[x.id]))&&!CONFIG.chars.every(x=>isOk(S.photos[x.id]))) staffPin=null;
 }
 $('redBack').onclick=()=>{$('red').classList.remove('on');clearInterval(clockT);staffPin=null};
