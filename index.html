@@ -121,6 +121,10 @@ th,td{border:1px solid var(--line);padding:6px;text-align:center}
 .ref .sw{display:inline-block;width:46px;height:10px;border-radius:4px;vertical-align:middle}
 .ref label{font-size:13px;font-weight:700;background:var(--ink);color:#fff;border-radius:999px;padding:6px 12px;cursor:pointer;flex:none}
 .card .ic.real{filter:brightness(0) opacity(.22)}
+#cele{background:rgba(20,14,40,.92);align-items:center;justify-content:center;z-index:80;transition:opacity .5s}
+#cele video{width:100%;max-width:720px;border-radius:16px;box-shadow:0 10px 40px #0008}
+#cele .ct{color:#fff;font-weight:900;font-size:24px;margin-bottom:14px;text-align:center}
+#cele .cs{color:#fff9;font-size:13px;margin-top:12px}
 .toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:999px;font-size:14px;z-index:99;opacity:0;transition:.3s;pointer-events:none}
 .toast.on{opacity:1}
 </style>
@@ -150,7 +154,7 @@ th,td{border:1px solid var(--line);padding:6px;text-align:center}
   <div class="foot">
     進度存在這支手機的瀏覽器裡，關掉網頁再打開也還在。<br>
     請用<b>同一支手機、同一個瀏覽器</b>拍完四格，換手機的話要重新拍。<br>
-    <a href="#admin" id="adminLink">工作人員後台</a>　·　V12
+    <a href="#admin" id="adminLink">工作人員後台</a>　·　V13
   </div>
 </div>
 
@@ -195,7 +199,7 @@ th,td{border:1px solid var(--line);padding:6px;text-align:center}
 
 <!-- ============ 後台 ============ -->
 <div id="admin" class="wrap" style="display:none">
-  <header><div class="logo" style="font-size:24px">工作人員後台</div><div class="sub">V12｜數字是全場所有手機加總（Firebase）</div></header>
+  <header><div class="logo" style="font-size:24px">工作人員後台</div><div class="sub">V13｜數字是全場所有手機加總（Firebase）</div></header>
   <div class="note">📌 資料會自動更新（每 30 秒）。如果時間看起來不對，請按「立即更新」。<br>最後更新：<b id="lastUp">-</b></div>
   <button class="ghost" id="refresh">立即更新</button>
   <div class="stat" style="margin-top:12px;border-color:#22a06b">
@@ -223,12 +227,13 @@ th,td{border:1px solid var(--line);padding:6px;text-align:center}
   <button class="ghost" id="adminBack">← 回到民眾畫面</button>
 </div>
 
+<div class="ov" id="cele"><div class="ct">🎉 四個都找到了！</div><video id="celeV" muted playsinline preload="none"></video><div class="cs">點一下可以跳過</div></div>
 <div class="toast" id="toast"></div>
 
 <script>
 /* ================= 設定（之後換正式圖、改密碼都在這裡） ================= */
 const CONFIG = {
-  version: 'V12',
+  version: 'V13',
   // 工作人員密碼不寫在這裡：由 Firebase 規則判斷對不對（要改密碼請改 Firebase 規則）
   dbURL: 'https://dgtaiwan-eecb1-default-rtdb.asia-southeast1.firebasedatabase.app',
   dailyLimit: 300,              // 每日獎品數量
@@ -362,6 +367,17 @@ window.addEventListener('online',()=>S&&flush());
 
 /* ================= 畫面 ================= */
 const isOk=p=>p&&(p.check==='ok'||p.check==='staff');
+/* ===== 四格都確認：播一次慶祝動畫（沒聲音，播完就消失，每支手機只播一次） ===== */
+function maybeCelebrate(){
+  if(S.celebrated||S.redeemedAt||!CONFIG.chars.every(c=>isOk(S.photos[c.id]))) return;
+  S.celebrated=Date.now(); save();
+  const ov=$('cele'), v=$('celeV');
+  const close=()=>{ov.style.opacity=0;setTimeout(()=>{ov.classList.remove('on');ov.style.opacity=1;v.pause();v.removeAttribute('src');v.load()},500)};
+  v.src='celebrate.mp4'; ov.style.opacity=1; ov.classList.add('on');
+  v.onended=close; v.onerror=close; ov.onclick=close;
+  const p=v.play(); if(p&&p.catch) p.catch(()=>setTimeout(close,1500));
+  setTimeout(()=>{if(ov.classList.contains('on'))close()},12000);   // 保險：最多 12 秒一定關掉
+}
 function render(){
   $('pidTxt').textContent=S.code; $('pidTxt2').textContent=S.code;
   const g=$('grid'); g.innerHTML='';
@@ -443,7 +459,7 @@ $('useIt').onclick=async()=>{
   const ops=[{op:'patch',p:`players/${S.tok}/cells/${curChar.id}`,v:{t:Date.now(),check:ck}},{op:'incr',k:curChar.id+'_shot',day:today()},{op:'incr',k:curChar.id+(ck==='ok'?'_ok':'_rv'),day:today()}];
   bump(curChar.id+'_shot'); bump(curChar.id+(ck==='ok'?'_ok':'_rv'));
   if(cnt()===4 && !S.doneAt){S.doneAt=Date.now();bump('done');ops.push({op:'patch',p:'players/'+S.tok,v:{done:S.doneAt}},{op:'incr',k:'done',day:today()})}
-  $('prev').classList.remove('on'); render(); q(...ops);
+  $('prev').classList.remove('on'); render(); q(...ops); maybeCelebrate();
   toast(cnt()===4?(CONFIG.chars.every(c=>isOk(S.photos[c.id]))?'🎉 四個都確認了！':'四格都拍了！灰色的要請工作人員確認'):'✓ 已收集「'+curChar.name+'」');
 };
 
@@ -491,7 +507,7 @@ async function staffJudge(id,yes){
     q({op:'patch',p:`players/${S.tok}/cells`,v:{[id]:null}},{op:'incr',k:id+'_staffno',day:today()});
     toast(`「${c.name}」那格已清掉，請民眾重拍`);
   }
-  await save(); render(); openRedeem();
+  await save(); render(); openRedeem(); if(yes) maybeCelebrate();
   if(!CONFIG.chars.some(x=>S.photos[x.id]&&!isOk(S.photos[x.id]))&&!CONFIG.chars.every(x=>isOk(S.photos[x.id]))) staffPin=null;
 }
 $('redBack').onclick=()=>{$('red').classList.remove('on');clearInterval(clockT);staffPin=null};
