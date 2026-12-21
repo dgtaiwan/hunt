@@ -144,7 +144,7 @@ th,td{border:1px solid var(--line);padding:6px;text-align:center}
   <div class="foot">
     進度存在這支手機的瀏覽器裡，關掉網頁再打開也還在。<br>
     換手機或進度不見了？到服務台報玩家編號，工作人員可以幫你接回去。<br>
-    <a href="#admin" id="adminLink">工作人員後台</a>　·　V10
+    <a href="#admin" id="adminLink">工作人員後台</a>　·　V11
   </div>
 </div>
 
@@ -189,8 +189,8 @@ th,td{border:1px solid var(--line);padding:6px;text-align:center}
 
 <!-- ============ 後台 ============ -->
 <div id="admin" class="wrap" style="display:none">
-  <header><div class="logo" style="font-size:24px">工作人員後台</div><div class="sub">V10｜數字是全場所有手機加總（Firebase）</div></header>
-  <div class="note">📌 資料會自動更新（每 10 秒）。如果時間看起來不對，請按「立即更新」。<br>最後更新：<b id="lastUp">-</b></div>
+  <header><div class="logo" style="font-size:24px">工作人員後台</div><div class="sub">V11｜數字是全場所有手機加總（Firebase）</div></header>
+  <div class="note">📌 資料會自動更新（每 30 秒）。如果時間看起來不對，請按「立即更新」。<br>最後更新：<b id="lastUp">-</b></div>
   <button class="ghost" id="refresh">立即更新</button>
   <div class="stat" style="margin-top:12px;border-color:#22a06b">
     <div style="display:flex;justify-content:space-between;align-items:flex-end">
@@ -199,7 +199,7 @@ th,td{border:1px solid var(--line);padding:6px;text-align:center}
     </div>
     <small>「在線上」＝網頁開著、最近 2 分半內有跟雲端報到的手機</small>
     <div id="onChart" style="margin-top:10px"></div>
-    <small>每 5 分鐘記一次（後台有人開著的時候才會記）</small>
+    <small>每 5 分鐘記一次（後台有人開著的時候才會記）｜已兌換的人不算在線上</small>
   </div>
   <div class="stats">
     <div class="stat"><small>開始玩</small><b id="sStart">0</b></div>
@@ -208,21 +208,6 @@ th,td{border:1px solid var(--line);padding:6px;text-align:center}
     <div class="stat"><small>今日剩餘獎品</small><b id="sLeft">-</b></div>
   </div>
   <table><thead><tr><th>角色</th><th>被拍到次數</th><th>自動打勾</th><th>待確認</th></tr></thead><tbody id="charTbl"></tbody></table>
-  <div class="stat" style="margin-top:14px">
-    <b style="font-size:18px">🖼️ ① 上傳角色圖</b>
-    <small>每個角色上傳一張圖（去背 PNG 最好，JPG 也可以）。系統會自動學它的顏色，也會拿來當民眾畫面上的剪影。<b style="display:inline;font-size:12px;color:#13734a">上傳後會存到雲端，所有手機自動更新。</b>第一次上傳會問「上傳密碼」。</small>
-    <div id="refList" style="margin-top:10px"></div>
-  </div>
-  <div class="stat" style="margin-top:14px">
-    <b style="font-size:18px">🔍 ② 辨識測試</b>
-    <small>目前判斷方式：<b id="recogMode" style="display:inline;font-size:13px">-</b></small>
-    <div style="display:flex;gap:8px;margin-top:10px">
-      <select id="testChar" style="flex:1;padding:10px;border-radius:10px;border:2px solid var(--line);font:inherit"></select>
-      <label class="ghost" style="flex:1;margin:0;text-align:center">選照片測試<input type="file" id="testFile" accept="image/*" hidden></label>
-    </div>
-    <img id="testImg" alt="">
-    <div id="testOut" style="margin-top:8px;font-size:13px;color:var(--muted)">選一個角色，再選一張照片（相簿的也可以），看系統怎麼判斷。</div>
-  </div>
   <div class="stat" style="margin-top:14px">
     <b style="font-size:18px">🔁 幫民眾接回進度</b>
     <small>在<b style="display:inline;font-size:12px">民眾的新手機</b>上操作：輸入他的六碼玩家編號，進度會從雲端接回來（照片留在舊手機，這裡只顯示角色圖）。</small>
@@ -243,7 +228,7 @@ th,td{border:1px solid var(--line);padding:6px;text-align:center}
 <script>
 /* ================= 設定（之後換正式圖、改密碼都在這裡） ================= */
 const CONFIG = {
-  version: 'V10',
+  version: 'V11',
   // 工作人員密碼不寫在這裡：由 Firebase 規則判斷對不對（要改密碼請改 Firebase 規則）
   dbURL: 'https://dgtaiwan-eecb1-default-rtdb.asia-southeast1.firebasedatabase.app',
   dailyLimit: 300,              // 每日獎品數量
@@ -363,8 +348,11 @@ function setSync(ok){const d=$('syncDot');if(!d)return;const good=ok&&!S.queue.l
   $('syncWord').textContent=good?'同步':'同步中';}
 setInterval(()=>{if(S&&S.queue.length)flush()},15000);
 /* ===== 在線報到：網頁開著時每 60 秒報到一次（用另一組亂數，不暴露玩家身分碼） ===== */
+let lastTouch=Date.now(); ['touchstart','click','keydown'].forEach(e=>document.addEventListener(e,()=>lastTouch=Date.now(),{passive:true}));
 async function beat(){
   if(!S||document.visibilityState!=='visible'||$('admin').style.display!=='none') return;
+  if(S.redeemedAt) return;                      // 換完獎品就不再報到
+  if(Date.now()-lastTouch>2*3600e3) return;     // 兩小時沒碰網頁就不再報到
   if(!S.sid){S.sid=rand(12);save()}
   try{await CLOUD.put('presence/'+S.sid,{'.sv':'timestamp'})}catch(e){}
 }
@@ -528,7 +516,7 @@ let adminT=null;
 function showAdmin(on){
   $('player').style.display=on?'none':''; $('admin').style.display=on?'':'none';
   clearInterval(adminT);
-  if(on){drawAdmin();drawRefs();adminT=setInterval(drawAdmin,10000)} else if(location.hash==='#admin') history.replaceState(null,'',location.pathname);
+  if(on){drawAdmin();adminT=setInterval(drawAdmin,30000)} else if(location.hash==='#admin') history.replaceState(null,'',location.pathname);
 }
 async function drawAdmin(){
   let all=null, src='雲端（全場）';
@@ -711,24 +699,6 @@ async function recognize(cv,charId){
   return {level,score:Math.min(1,sc/R.okColor*0.8),raw:sc,by:'顏色',all,
           guess:best&&best[0]!==charId&&best[1]>=R.okColor?CONFIG.chars.find(c=>c.id===best[0]).name:''};
 }
-// 後台辨識測試
-(()=>{
-  $('testChar').innerHTML=CONFIG.chars.map(c=>`<option value="${c.id}">${c.name}</option>`).join('');
-  $('recogMode').textContent=CONFIG.recog.tmModelURL?'Teachable Machine 模型':'顏色（依上傳的角色圖自動學）';
-  $('testFile').onchange=e=>{
-    const f=e.target.files[0]; e.target.value=''; if(!f) return;
-    const img=new Image(); img.onload=async()=>{
-      $('testImg').src=img.src; $('testImg').style.display='block';
-      const cid=$('testChar').value, out=await recognize(snapSmall(img,img.naturalWidth,img.naturalHeight),cid);
-      const nm=CONFIG.chars.find(c=>c.id===cid).name;
-      const verdict=out.level==='ok'?`<b style="color:#13734a">✓ 判斷是「${nm}」，自動打勾</b>`:out.level==='review'?`<b style="color:#8a5a00">⚠ 不確定，標「待確認」</b>`:`<b style="color:#b42318">✗ 判斷不是「${nm}」</b>`;
-      const mx=out.by==='顏色'?Math.max(0.12,...Object.values(out.all)):1;
-      $('testOut').innerHTML=verdict+`<div style="margin-top:6px">各角色${out.by==='顏色'?'顏色占畫面比例':'把握度'}：</div>`+
-        CONFIG.chars.map(c=>{const v=out.all[c.id]||0;return `<div class="sc"><span style="color:${c.color}">${c.name}</span><i><b style="width:${Math.min(100,v/mx*100)}%;background:${c.color}"></b></i><em>${(v*100).toFixed(1)}%</em></div>`}).join('');
-    }; img.src=URL.createObjectURL(f);
-  };
-})();
-
 /* ================= LINE / FB / IG 內建瀏覽器偵測 ================= */
 (()=>{const u=navigator.userAgent;let n='';if(/Line\//i.test(u))n='LINE';else if(/FBAN|FBAV/i.test(u))n='Facebook';else if(/Instagram/i.test(u))n='Instagram';
  if(n){$('inappName').textContent=n;$('inapp').style.display='block'}})();
@@ -736,7 +706,7 @@ async function recognize(cv,charId){
 /* ================= 啟動 ================= */
 (async()=>{
   try{await load()}catch(e){alert('這個瀏覽器不能存資料（可能是無痕模式），請換一般模式開啟');return}
-  render(); flush(); beat(); syncRefs();
+  render(); flush(); beat();
   if(location.hash==='#admin') askPin('admin');
 })();
 </script>
